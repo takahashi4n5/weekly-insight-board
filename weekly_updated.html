@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>先週、みんなが気になった気づき（仮）</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#2563eb;
+      --good:#2563eb;
+      --hmm:#d97706;
+      --idea:#059669;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",
+        "Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--line);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+
+    .wrap{
+      max-width:760px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    h1{
+      font-size:18px;
+      margin:0;
+    }
+
+    .subtitle{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    .rule{
+      margin-top:12px;
+      padding:10px 12px;
+      background:#f9fafb;
+      border:1px solid var(--line);
+      border-radius:10px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .controls{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .box{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:10px;
+      font-size:14px;
+    }
+
+    .box input,
+    .box select{
+      border:none;
+      outline:none;
+      background:transparent;
+      width:100%;
+      font-size:14px;
+    }
+
+    .pillrow{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--muted);
+      cursor:pointer;
+    }
+
+    .pill.active{
+      color:#fff;
+      background:var(--accent);
+      border-color:var(--accent);
+    }
+
+    main{
+      max-width:760px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    /* ★ 常に1列 */
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .badge{
+      display:inline-block;
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:999px;
+      width:max-content;
+      background:#f3f4f6;
+    }
+
+    .badge.good{ color:var(--good); }
+    .badge.hmm{ color:var(--hmm); }
+    .badge.idea{ color:var(--idea); }
+
+    .card h3{
+      font-size:15px;
+      margin:0;
+    }
+
+    .card p{
+      font-size:13px;
+      color:var(--muted);
+      margin:0;
+      line-height:1.5;
+      white-space:pre-wrap;
+    }
+
+    .meta{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      font-size:12px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .favbtn{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:8px;
+      padding:6px 10px;
+      font-size:12px;
+      cursor:pointer;
+    }
+
+    .favbtn[aria-pressed="true"]{
+      background:#eef2ff;
+      border-color:var(--accent);
+      color:var(--accent);
+    }
+
+    .empty{
+      margin-top:12px;
+      padding:14px;
+      border:1px dashed var(--line);
+      border-radius:10px;
+      color:var(--muted);
+      font-size:13px;
+    }
+  
+/* --- comment demo --- */
+.commentWrap{ margin-top:12px; padding-top:10px; border-top:1px solid #eee; }
+.commentHead{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.commentCount{ color:#555; font-size:12px; }
+.commentList{ margin:10px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; }
+.commentItem{ background:#fafafa; border:1px solid #eee; border-radius:12px; padding:10px 12px; font-size:13px; color:#222; }
+.commentMeta{ margin-top:6px; font-size:11px; color:#777; }
+.commentForm{ margin-top:10px; display:none; gap:8px; flex-direction:column; }
+.commentForm textarea{ width:100%; min-height:70px; resize:vertical; border:1px solid #ddd; border-radius:12px; padding:10px 12px; font-size:13px; outline:none; }
+.commentForm .row{ display:flex; gap:8px; justify-content:flex-end; }
+.commentBtn{ border:1px solid #ddd; background:#fff; border-radius:999px; padding:8px 10px; font-size:12px; cursor:pointer; }
+.commentBtn.primary{ background:#111; color:#fff; border-color:#111; }
+.commentBtn:active{ transform:translateY(1px); }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>先週、みんなが気になった気づき</h1>
+    <div class="subtitle">この1週間で、何度か立ち止まって読まれた投稿です（評価ではありません）</div>
+
+    <div class="rule">
+      ⭐や💬は「よかった／悪かった」ではなく、目に留まった痕跡です。<br>
+      まとめは整理用の材料として使い、必要なときだけ学びに編集します。
+    </div>
+
+    <div class="controls">
+      <div class="box">
+        📅
+        <select id="week">
+          <option value="w1">2025/12/08〜2025/12/14</option>
+          <option value="w2" selected>2025/12/15〜2025/12/21</option>
+        </select>
+      </div>
+
+      <button id="shareBtn" class="favbtn" title="週まとめをコピーして、整理用シートを開きます">
+        共有（コピーして整理用シートを開く）
+      </button>
+
+      <a class="pill" href="mitame_updated.html" style="text-decoration:none; user-select:none;">掲示板へ</a>
+    </div>
+
+    <div id="shareStatus" class="subtitle" style="margin-top:10px;" aria-live="polite"></div>
+  </div>
+</header>
+
+<main>
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty" style="display:none;">この週のピックアップはまだありません。</div>
+</main>
+
+<script>
+  const $ = s => document.querySelector(s);
+
+  // ★ここをあなたの「整理用スプレッドシートURL」に差し替え
+  const EDIT_SHEET_URL = "https://docs.google.com/spreadsheets/d/XXXX/edit";
+
+  // ダミーデータ：週ごとの上位（⭐/💬は例）
+  const weeks = {
+    w1: {
+      label: "2025/12/08〜2025/12/14",
+      items: [
+        {
+          id:"p101",
+          type:"good",
+          title:"長期治療のゴールで、患者さんの笑顔に救われた",
+          body:"数年単位で通ってくださった患者さんが、最後に『よかった』と満面の笑顔。途中うまく進まない時期もあったけれど、一緒に調整しながら歩めたことが嬉しかった。",
+          who:"匿名",
+          at:"12/12",
+          stars:12,
+          comments:3
+        },
+        {
+          id:"p102",
+          type:"hmm",
+          title:"説明が伝わっていない“間”に気づいた",
+          body:"説明はしたつもりでも、相手の表情が一瞬止まる時がある。急いで埋めずに、その“間”を見逃さず確認できると安心につながる気がした。",
+          who:"匿名",
+          at:"12/10",
+          stars:9,
+          comments:2
+        },
+        {
+          id:"p103",
+          type:"idea",
+          title:"待合の空気がざわつく日は、声かけの順番が効く",
+          body:"混み合う日は待合が少し不安定になりやすい。先に『今日は混んでいてすみません』を一言添えるだけで、空気が落ち着くことがある。",
+          who:"匿名",
+          at:"12/09",
+          stars:7,
+          comments:1
+        },
+      ]
+    },
+    w2: {
+      label: "2025/12/15〜2025/12/21",
+      items: [
+        {
+          id:"p201",
+          type:"hmm",
+          title:"急な変更で全体が見えず焦った",
+          body:"患者さんの状況が急に変わり、オペレーションの対処がうまくいかなかった。先輩の指導が的確で、自分には全体が見えていなかった点を反省した。",
+          who:"匿名",
+          at:"12/19",
+          stars:14,
+          comments:4
+        },
+        {
+          id:"p202",
+          type:"good",
+          title:"清掃の“目立たない場所”が安心感をつくる",
+          body:"指紋や水滴の跡を一つずつ整えると、視界に入る清潔感が安心につながると感じた。目立ちにくい部分ほど、空間全体の印象を左右する。",
+          who:"匿名",
+          at:"12/16",
+          stars:11,
+          comments:2
+        },
+        {
+          id:"p203",
+          type:"idea",
+          title:"忙しい時ほど、声のトーンを“1段”落とす",
+          body:"バタつくほど言葉が短く強くなりがち。意識してトーンを1段落とすだけで、相手の反応が柔らかくなることがある。",
+          who:"匿名",
+          at:"12/18",
+          stars:8,
+          comments:1
+        },
+      ]
+    }
+  };
+
+  function buildWeeklyText(weekKey){
+    const w = weeks[weekKey];
+    const lines = [];
+    lines.push("【先週、みんなが気になった気づき】");
+    lines.push(`期間：${w.label}`);
+    lines.push("");
+
+    w.items.forEach(it => {
+      lines.push(`・（⭐${it.stars}｜💬${it.comments}） ${it.title}`);
+      const body = (it.body || "").trim().replace(/\s+/g, " ");
+      const short = body.length > 140 ? body.slice(0, 140) + "…" : body;
+      lines.push(`　${short}`);
+      lines.push(`　投稿日：${it.at}`);
+      lines.push("");
+    });
+
+    lines.push("※これは評価ではなく、その週に注意が集まった気づきのメモです。");
+    return lines.join("\n");
+  }
+
+  async function copyText(text){
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch(e) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch(_e) {
+        return false;
+      }
+    }
+  }
+
+  function render(){
+    const weekKey = $("#week").value;
+    const g = $("#grid");
+    g.innerHTML = "";
+
+    const list = (weeks[weekKey]?.items || []);
+    $("#empty").style.display = list.length ? "none" : "block";
+
+    list.forEach(p => {
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `
+        <span class="badge ${p.type}">${p.type}</span>
+        <h3>${p.title}</h3>
+        <p>${p.body}</p>
+        <div class="meta">
+          <span>${p.at}・${p.who}　｜　⭐${p.stars}　💬${p.comments}</span>
+          <button class="favbtn copyone" data-id="${p.id}">📋 この投稿をコピー</button>
+        </div>
+        <div class="commentWrap" data-cwrap="${p.id}">
+          <div class="commentHead">
+            <span class="commentCount">💬 <span data-ccount="${p.id}">0</span></span>
+            <button class="commentBtn" data-ctoggle="${p.id}">コメントを書く</button>
+          </div>
+          <ul class="commentList" data-clist="${p.id}"></ul>
+          <div class="commentForm" data-cform="${p.id}">
+            <textarea maxlength="240" placeholder="気になった点をメモとして残してください（指導・評価は不要です）"></textarea>
+            <div class="row">
+              <button class="commentBtn" data-ccancel="${p.id}">閉じる</button>
+              <button class="commentBtn primary" data-cadd="${p.id}">追加</button>
+            </div>
+          </div>
+        </div>
+`;
+      g.appendChild(el);
+    
+      try{ wireCommentUI(p.id); }catch(e){}
+});
+
+    g.querySelectorAll(".copyone").forEach(b => {
+      b.onclick = async () => {
+        const id = b.dataset.id;
+        const weekKey = $("#week").value;
+        const w = weeks[weekKey];
+        const it = w.items.find(x => x.id === id);
+        const text = `【気づきメモ】\n${it.title}\n\n${it.body}\n\n（期間：${w.label}｜⭐${it.stars}｜💬${it.comments}）`;
+        const ok = await copyText(text);
+        $("#shareStatus").textContent = ok ? "コピーしました。" : "コピーに失敗しました。";
+      };
+    });
+  }
+
+  $("#week").onchange = () => render();
+
+  $("#shareBtn").onclick = async () => {
+    const weekKey = $("#week").value;
+    const text = buildWeeklyText(weekKey);
+    const ok = await copyText(text);
+
+    if(ok){
+      $("#shareStatus").textContent = "コピーしました。整理用シートを開きます。";
+      window.open(EDIT_SHEET_URL, "_blank");
+    } else {
+      $("#shareStatus").textContent = "コピーに失敗しました。ブラウザ設定をご確認ください。";
+    }
+  };
+
+  render();
+
+  // --- Comment demo (localStorage) ---
+  function loadComments(postId){
+    try{ return JSON.parse(localStorage.getItem("comments:"+postId) || "[]"); }
+    catch(e){ return []; }
+  }
+  function saveComments(postId, arr){
+    localStorage.setItem("comments:"+postId, JSON.stringify(arr));
+  }
+  function escapeHtml(s){
+    return String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;")
+      .replaceAll("\n","<br>");
+  }
+  function renderComments(postId){
+    const listEl = document.querySelector(`[data-clist="${postId}"]`);
+    const countEl = document.querySelector(`[data-ccount="${postId}"]`);
+    if(!listEl || !countEl) return;
+    const arr = loadComments(postId);
+    countEl.textContent = arr.length;
+    listEl.innerHTML = "";
+    arr.slice(-50).forEach(c=>{
+      const li = document.createElement("li");
+      li.className = "commentItem";
+      li.innerHTML = `${escapeHtml(c.text)}<div class="commentMeta">${escapeHtml(c.at)}</div>`;
+      listEl.appendChild(li);
+    });
+  }
+  function wireCommentUI(postId){
+    const toggleBtn = document.querySelector(`[data-ctoggle="${postId}"]`);
+    const form = document.querySelector(`[data-cform="${postId}"]`);
+    const cancelBtn = document.querySelector(`[data-ccancel="${postId}"]`);
+    const addBtn = document.querySelector(`[data-cadd="${postId}"]`);
+    if(!toggleBtn || !form || !cancelBtn || !addBtn) return;
+
+    toggleBtn.onclick = ()=>{ form.style.display = (form.style.display==="flex") ? "none" : "flex"; };
+    cancelBtn.onclick = ()=>{ form.style.display = "none"; };
+
+    addBtn.onclick = ()=>{
+      const ta = form.querySelector("textarea");
+      const text = (ta.value || "").trim();
+      if(!text) return;
+      const arr = loadComments(postId);
+      const now = new Date();
+      const at = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+      arr.push({text, at});
+      saveComments(postId, arr);
+      ta.value = "";
+      form.style.display = "none";
+      renderComments(postId);
+    };
+
+    renderComments(postId);
+  }
+
+</script>
+
+</body>
+</html>

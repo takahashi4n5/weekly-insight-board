@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>インナー掲示板（仮UI・ライト）</title>
+
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#2563eb;
+      --good:#2563eb;
+      --hmm:#d97706;
+      --idea:#059669;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",
+        "Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--line);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+
+    .wrap{
+      max-width:760px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    h1{
+      font-size:18px;
+      margin:0;
+    }
+
+    .subtitle{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    .rule{
+      margin-top:12px;
+      padding:10px 12px;
+      background:#f9fafb;
+      border:1px solid var(--line);
+      border-radius:10px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .controls{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .box{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:10px;
+      font-size:14px;
+    }
+
+    .box input,
+    .box select{
+      border:none;
+      outline:none;
+      background:transparent;
+      width:100%;
+      font-size:14px;
+    }
+
+    .pillrow{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--muted);
+      cursor:pointer;
+    }
+
+    .pill.active{
+      color:#fff;
+      background:var(--accent);
+      border-color:var(--accent);
+    }
+
+    main{
+      max-width:760px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    /* ★ 常に1列 */
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .badge{
+      display:inline-block;
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:999px;
+      width:max-content;
+      background:#f3f4f6;
+    }
+
+    .badge.good{ color:var(--good); }
+    .badge.hmm{ color:var(--hmm); }
+    .badge.idea{ color:var(--idea); }
+
+    .card h3{
+      font-size:15px;
+      margin:0;
+    }
+
+    .card p{
+      font-size:13px;
+      color:var(--muted);
+      margin:0;
+      line-height:1.5;
+      white-space:pre-wrap;
+    }
+
+    .meta{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      font-size:12px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .favbtn{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:8px;
+      padding:6px 10px;
+      font-size:12px;
+      cursor:pointer;
+    }
+
+    .favbtn[aria-pressed="true"]{
+      background:#eef2ff;
+      border-color:var(--accent);
+      color:var(--accent);
+    }
+
+    .empty{
+      margin-top:12px;
+      padding:14px;
+      border:1px dashed var(--line);
+      border-radius:10px;
+      color:var(--muted);
+      font-size:13px;
+    }
+  
+/* --- comment demo --- */
+.commentWrap{ margin-top:12px; padding-top:10px; border-top:1px solid #eee; }
+.commentHead{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.commentCount{ color:#555; font-size:12px; }
+.commentList{ margin:10px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; }
+.commentItem{ background:#fafafa; border:1px solid #eee; border-radius:12px; padding:10px 12px; font-size:13px; color:#222; }
+.commentMeta{ margin-top:6px; font-size:11px; color:#777; }
+.commentForm{ margin-top:10px; display:none; gap:8px; flex-direction:column; }
+.commentForm textarea{ width:100%; min-height:70px; resize:vertical; border:1px solid #ddd; border-radius:12px; padding:10px 12px; font-size:13px; outline:none; }
+.commentForm .row{ display:flex; gap:8px; justify-content:flex-end; }
+.commentBtn{ border:1px solid #ddd; background:#fff; border-radius:999px; padding:8px 10px; font-size:12px; cursor:pointer; }
+.commentBtn.primary{ background:#111; color:#fff; border-color:#111; }
+.commentBtn:active{ transform:translateY(1px); }
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>インナー掲示板</h1>
+    <div class="subtitle">評価ではなく「見たよ／覚えておきたい」の場</div>
+
+    <div class="rule">
+      投稿はフォーム経由。ここは閲覧とお気に入りのみ。<br>
+      投稿内容は人事評価・査定には使用しません。
+    </div>
+
+    <div class="controls">
+      <a class="pill" href="weekly_updated.html" style="text-decoration:none; user-select:none;">週まとめへ</a>
+      <div class="box">🔍 <input id="q" placeholder="検索" /></div>
+      <div class="box">
+        🗂
+        <select id="type">
+          <option value="all">全タイプ</option>
+          <option value="good">Good</option>
+          <option value="hmm">Hmm</option>
+          <option value="idea">Idea</option>
+        </select>
+      </div>
+      <div class="box">
+        ⭐ お気に入りのみ
+        <input id="onlyFav" type="checkbox" style="margin-left:auto">
+      </div>
+    </div>
+
+    <div class="pillrow">
+      <div class="pill active" data-range="all">すべて</div>
+      <div class="pill" data-range="internal">内部のみ</div>
+      <div class="pill" data-range="leader">リーダーのみ</div>
+      <div class="pill" data-range="external">外部候補</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty" style="display:none;">該当する投稿はありません。</div>
+</main>
+
+<script>
+  const posts = [
+    {id:"1",type:"good",range:"external",title:"患者さんの一言",body:"長期治療が終わり『よかった』と笑顔で言ってもらえた。",who:"A",at:"12/21"},
+    {id:"2",type:"hmm",range:"internal",title:"判断に迷った",body:"急な変更で全体が見えず焦った。",who:"B",at:"12/21"},
+    {id:"3",type:"idea",range:"leader",title:"説明の型",body:"3点に絞ると伝わりやすそう。",who:"C",at:"12/20"}
+  ];
+
+  const KEY="favs";
+  const favs=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"));
+
+  const state={q:"",type:"all",range:"all",onlyFav:false};
+
+  const $=s=>document.querySelector(s);
+
+  function render(){
+    const g=$("#grid"); g.innerHTML="";
+    const list=posts.filter(p=>{
+      if(state.type!=="all"&&p.type!==state.type)return false;
+      if(state.range!=="all"&&p.range!==state.range)return false;
+      if(state.onlyFav&&!favs.has(p.id))return false;
+      if(state.q&&!((p.title+p.body).includes(state.q)))return false;
+      return true;
+    });
+
+    $("#empty").style.display=list.length?"none":"block";
+
+    list.forEach(p=>{
+      const fav=favs.has(p.id);
+      const el=document.createElement("div");
+      el.className="card";
+      el.innerHTML=`
+        <span class="badge ${p.type}">${p.type}</span>
+        <h3>${p.title}</h3>
+        <p>${p.body}</p>
+        <div class="meta">
+          <span>${p.who}・${p.at}</span>
+          <button class="favbtn" aria-pressed="${fav}" data-id="${p.id}">
+            ⭐ お気に入り
+          </button>
+        </div>
+        <div class="commentWrap" data-cwrap="${p.id}">
+          <div class="commentHead">
+            <span class="commentCount">💬 <span data-ccount="${p.id}">0</span></span>
+            <button class="commentBtn" data-ctoggle="${p.id}">コメントを書く</button>
+          </div>
+          <ul class="commentList" data-clist="${p.id}"></ul>
+          <div class="commentForm" data-cform="${p.id}">
+            <textarea maxlength="240" placeholder="気になった点をメモとして残してください（指導・評価は不要です）"></textarea>
+            <div class="row">
+              <button class="commentBtn" data-ccancel="${p.id}">閉じる</button>
+              <button class="commentBtn primary" data-cadd="${p.id}">追加</button>
+            </div>
+          </div>
+        </div>
+`;
+      g.appendChild(el);
+    
+      try{ wireCommentUI(p.id); }catch(e){}
+});
+
+    g.querySelectorAll(".favbtn").forEach(b=>{
+      b.onclick=()=>{
+        const id=b.dataset.id;
+        favs.has(id)?favs.delete(id):favs.add(id);
+        localStorage.setItem(KEY,JSON.stringify([...favs]));
+        render();
+      };
+    });
+  }
+
+  $("#q").oninput=e=>{state.q=e.target.value;render();};
+  $("#type").onchange=e=>{state.type=e.target.value;render();};
+  $("#onlyFav").onchange=e=>{state.onlyFav=e.target.checked;render();};
+
+  document.querySelectorAll(".pill").forEach(p=>{
+    p.onclick=()=>{
+      document.querySelectorAll(".pill").forEach(x=>x.classList.remove("active"));
+      p.classList.add("active");
+      state.range=p.dataset.range;
+      render();
+    };
+  });
+
+  render();
+
+  // --- Comment demo (localStorage) ---
+  function loadComments(postId){
+    try{ return JSON.parse(localStorage.getItem("comments:"+postId) || "[]"); }
+    catch(e){ return []; }
+  }
+  function saveComments(postId, arr){
+    localStorage.setItem("comments:"+postId, JSON.stringify(arr));
+  }
+  function escapeHtml(s){
+    return String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;")
+      .replaceAll("\n","<br>");
+  }
+  function renderComments(postId){
+    const listEl = document.querySelector(`[data-clist="${postId}"]`);
+    const countEl = document.querySelector(`[data-ccount="${postId}"]`);
+    if(!listEl || !countEl) return;
+    const arr = loadComments(postId);
+    countEl.textContent = arr.length;
+    listEl.innerHTML = "";
+    arr.slice(-50).forEach(c=>{
+      const li = document.createElement("li");
+      li.className = "commentItem";
+      li.innerHTML = `${escapeHtml(c.text)}<div class="commentMeta">${escapeHtml(c.at)}</div>`;
+      listEl.appendChild(li);
+    });
+  }
+  function wireCommentUI(postId){
+    const toggleBtn = document.querySelector(`[data-ctoggle="${postId}"]`);
+    const form = document.querySelector(`[data-cform="${postId}"]`);
+    const cancelBtn = document.querySelector(`[data-ccancel="${postId}"]`);
+    const addBtn = document.querySelector(`[data-cadd="${postId}"]`);
+    if(!toggleBtn || !form || !cancelBtn || !addBtn) return;
+
+    toggleBtn.onclick = ()=>{ form.style.display = (form.style.display==="flex") ? "none" : "flex"; };
+    cancelBtn.onclick = ()=>{ form.style.display = "none"; };
+
+    addBtn.onclick = ()=>{
+      const ta = form.querySelector("textarea");
+      const text = (ta.value || "").trim();
+      if(!text) return;
+      const arr = loadComments(postId);
+      const now = new Date();
+      const at = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+      arr.push({text, at});
+      saveComments(postId, arr);
+      ta.value = "";
+      form.style.display = "none";
+      renderComments(postId);
+    };
+
+    renderComments(postId);
+  }
+
+</script>
+
+</body>
+</html>
